@@ -1,4 +1,4 @@
-package ro.sonicpix.swremote.ble
+package me.timcappalli.android.swremote.ble
 
 import android.annotation.SuppressLint
 import android.annotation.TargetApi

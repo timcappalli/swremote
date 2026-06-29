@@ -1,4 +1,4 @@
-package ro.sonicpix.swremote.ble
+package me.timcappalli.android.swremote.ble
 
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt

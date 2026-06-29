@@ -1,4 +1,4 @@
-package ro.sonicpix.swremote.ble
+package me.timcappalli.android.swremote.ble
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
@@ -338,7 +338,6 @@ object ConnectionManager {
         }
     }
 
-
     private val bluetoothConnectCallback = object : BluetoothGattCallback() {
 
         private fun createBond(device: BluetoothDevice) {
@@ -351,7 +350,6 @@ object ConnectionManager {
             val deviceAddress = gatt.device.address
 
             if (status == BluetoothGatt.GATT_SUCCESS) {
-
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
                     Timber.w("onConnectionStateChange: connected to $deviceAddress")
                     deviceGattMap[gatt.device] = gatt

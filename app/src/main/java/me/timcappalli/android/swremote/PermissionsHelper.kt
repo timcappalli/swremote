@@ -1,4 +1,4 @@
-package ro.sonicpix.swremote
+package me.timcappalli.android.swremote
 
 import android.Manifest
 import android.app.Activity
