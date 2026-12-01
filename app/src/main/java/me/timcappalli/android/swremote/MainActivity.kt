@@ -9,8 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.TimeText
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        if (BuildConfig.DEBUG && Timber.treeCount() == 0) {
+        if (BuildConfig.DEBUG && Timber.treeCount == 0) {
             Timber.plant(Timber.DebugTree())
         }
 
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SwRemoteTheme {
-                Scaffold(
+                AppScaffold(
                     timeText = { TimeText() }
                 ) {
                     MainNavigation()

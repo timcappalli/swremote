@@ -29,12 +29,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.wear.compose.material.Chip
-import androidx.wear.compose.material.ChipDefaults
-import androidx.wear.compose.material.CircularProgressIndicator
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import me.timcappalli.android.swremote.ui.viewmodel.ConnectionUiState
 import me.timcappalli.android.swremote.ui.viewmodel.FocusState
 import me.timcappalli.android.swremote.ui.viewmodel.RemoteViewModel
@@ -50,7 +50,7 @@ fun RemoteScreen(
     val focusState by viewModel.focusState.collectAsStateWithLifecycle()
     val shutterState by viewModel.shutterState.collectAsStateWithLifecycle()
 
-    Scaffold {
+    ScreenScaffold {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -67,7 +67,7 @@ fun RemoteScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = "Connecting...",
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -80,21 +80,21 @@ fun RemoteScreen(
                     ) {
                         Text(
                             text = "Disconnected",
-                            style = MaterialTheme.typography.title3,
-                            color = MaterialTheme.colors.error
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = state.reason,
-                            style = MaterialTheme.typography.body2,
+                            style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        Chip(
+                        Button(
                             onClick = onNavigateBack,
-                            colors = ChipDefaults.chipColors(
-                                backgroundColor = MaterialTheme.colors.primary,
-                                contentColor = MaterialTheme.colors.onPrimary
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             label = {
                                 Text(
@@ -176,7 +176,7 @@ private fun RemoteControlsLayout(
                 onDown = onZoomOutDown,
                 onUp = onZoomOutUp,
                 size = 44.dp,
-                containerColor = MaterialTheme.colors.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
 
             CentralShutterButton(
@@ -190,7 +190,7 @@ private fun RemoteControlsLayout(
                 onDown = onZoomInDown,
                 onUp = onZoomInUp,
                 size = 44.dp,
-                containerColor = MaterialTheme.colors.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
         }
 
@@ -207,7 +207,7 @@ private fun RemoteControlsLayout(
                 onDown = onCustomDown,
                 onUp = onCustomUp,
                 size = 38.dp,
-                containerColor = MaterialTheme.colors.secondary
+                containerColor = MaterialTheme.colorScheme.secondary
             )
 
             HoldableCircleButton(
@@ -215,7 +215,7 @@ private fun RemoteControlsLayout(
                 onDown = onRecordDown,
                 onUp = onRecordUp,
                 size = 42.dp,
-                containerColor = if (shutterState == ShutterState.RECORDING) Color(0xFFFF5370) else MaterialTheme.colors.error
+                containerColor = if (shutterState == ShutterState.RECORDING) Color(0xFFFF5370) else MaterialTheme.colorScheme.error
             )
 
             HoldableCircleButton(
@@ -283,7 +283,7 @@ private fun CentralShutterButton(
     onUp: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    val buttonColor = if (shutterState == ShutterState.ACTIVE) Color(0xFFBB9AF7) else MaterialTheme.colors.primary
+    val buttonColor = if (shutterState == ShutterState.ACTIVE) Color(0xFFBB9AF7) else MaterialTheme.colorScheme.primary
 
     Box(
         modifier = Modifier
@@ -314,7 +314,7 @@ private fun CentralShutterButton(
                 text = "SHUTTER",
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Black,
-                color = MaterialTheme.colors.onPrimary
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
     }

@@ -1,15 +1,17 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
 
 android {
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId "me.timcappalli.android.swremote"
         minSdk 26
-        targetSdk 35
-        versionCode 4
-        versionName "3.1"
+        targetSdk 37
+        versionCode 5
+        versionName "4.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
@@ -38,28 +40,28 @@ configurations {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'androidx.core:core-ktx:1.13.1'
-    implementation 'com.jakewharton.timber:timber:4.7.1'
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'com.jakewharton.timber:timber:5.0.1'
 
-    // Jetpack Compose & Wear OS Compose
-    implementation platform('androidx.compose:compose-bom:2024.09.00')
+    // Jetpack Compose & Wear OS Compose Material 3
+    implementation platform('androidx.compose:compose-bom:2025.02.00')
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-graphics'
     implementation 'androidx.compose.ui:ui-tooling-preview'
     implementation 'androidx.compose.material:material-icons-core'
-    implementation 'androidx.wear.compose:compose-material3:1.0.0-alpha23'
-    implementation 'androidx.wear.compose:compose-material:1.4.0'
-    implementation 'androidx.wear.compose:compose-foundation:1.4.0'
-    implementation 'androidx.wear.compose:compose-navigation:1.4.0'
-    implementation 'androidx.activity:activity-compose:1.9.2'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.5'
-    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.5'
+    implementation 'androidx.wear.compose:compose-material3:1.6.0'
+    implementation 'androidx.wear.compose:compose-material:1.6.0'
+    implementation 'androidx.wear.compose:compose-foundation:1.6.0'
+    implementation 'androidx.wear.compose:compose-navigation:1.6.0'
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
 
     ktlint "com.pinterest.ktlint:ktlint-cli:1.0.1"
 
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
 }
 
 task ktlint(type: JavaExec, group: "verification") {

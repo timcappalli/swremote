@@ -3,34 +3,32 @@ package me.timcappalli.android.swremote.ui
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.le.ScanResult
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.foundation.lazy.items
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Button
-import androidx.wear.compose.material.ButtonDefaults
-import androidx.wear.compose.material.Chip
-import androidx.wear.compose.material.ChipDefaults
-import androidx.wear.compose.material.CircularProgressIndicator
-import androidx.wear.compose.material.ListHeader
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.TimeText
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.TransformationSpec
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import me.timcappalli.android.swremote.ble.ConnectionManager
 import me.timcappalli.android.swremote.ui.viewmodel.ScanViewModel
 
@@ -42,24 +40,28 @@ fun ScanScreen(
 ) {
     val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
     val scanResults by viewModel.scanResults.collectAsStateWithLifecycle()
-    val listState = rememberScalingLazyListState()
+    val listState = rememberTransformingLazyColumnState()
+    val transformationSpec = rememberTransformationSpec()
     val context = LocalContext.current
 
-    Scaffold(
-        timeText = { TimeText() }
-    ) {
-        ScalingLazyColumn(
+    ScreenScaffold(
+        scrollState = listState
+    ) { contentPadding ->
+        TransformingLazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            contentPadding = contentPadding
         ) {
             item {
-                ListHeader {
+                ListHeader(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec)
+                ) {
                     Text(
                         text = "Sony Remote",
-                        style = MaterialTheme.typography.title2,
+                        style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -71,12 +73,19 @@ fun ScanScreen(
                         if (isScanning) viewModel.stopScan() else viewModel.startScan()
                     },
                     modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .height(40.dp),
+                        .fillMaxWidth()
+                        .transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
                     colors = if (isScanning) {
-                        ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.error)
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
                     } else {
-                        ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.primary)
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
                 ) {
                     if (isScanning) {
@@ -86,9 +95,9 @@ fun ScanScreen(
                                 .padding(end = 4.dp),
                             strokeWidth = 2.dp
                         )
-                        Text("Stop Scan", style = MaterialTheme.typography.button)
+                        Text("Stop Scan", style = MaterialTheme.typography.labelMedium)
                     } else {
-                        Text("Scan Cameras", style = MaterialTheme.typography.button)
+                        Text("Scan Cameras", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -97,16 +106,17 @@ fun ScanScreen(
                 item {
                     Text(
                         text = if (isScanning) "Searching for cameras..." else "Tap scan to discover cameras in pairing mode",
-                        style = MaterialTheme.typography.body2,
-                        color = MaterialTheme.colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                 }
             } else {
                 items(scanResults, key = { it.device.address }) { result ->
-                    ScanResultChip(
+                    ScanResultButton(
                         result = result,
+                        transformationSpec = transformationSpec,
                         onClick = {
                             viewModel.stopScan()
                             ConnectionManager.connect(result.device, context)
@@ -121,32 +131,32 @@ fun ScanScreen(
 
 @SuppressLint("MissingPermission")
 @Composable
-private fun ScanResultChip(
+private fun TransformingLazyColumnItemScope.ScanResultButton(
     result: ScanResult,
+    transformationSpec: TransformationSpec,
     onClick: () -> Unit
 ) {
     val deviceName = result.device.name ?: "Sony Camera"
     val deviceAddress = result.device.address
     val rssi = result.rssi
 
-    Chip(
+    Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(0.92f),
-        colors = ChipDefaults.chipColors(
-            backgroundColor = MaterialTheme.colors.surface
-        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .transformedHeight(this, transformationSpec),
+        transformation = SurfaceTransformation(transformationSpec),
+        colors = ButtonDefaults.filledTonalButtonColors(),
         label = {
             Text(
                 text = deviceName,
-                style = MaterialTheme.typography.title3,
-                color = MaterialTheme.colors.onSurface
+                style = MaterialTheme.typography.titleMedium
             )
         },
         secondaryLabel = {
             Text(
                 text = "$deviceAddress ($rssi dBm)",
-                style = MaterialTheme.typography.caption2,
-                color = MaterialTheme.colors.onSurfaceVariant
+                style = MaterialTheme.typography.labelSmall
             )
         }
     )
